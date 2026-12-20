@@ -5,11 +5,11 @@ Logical bundles for ComfyUI: collect nodes anywhere on the graph without moving 
 ## Install
 
 1. Extract the archive into `ComfyUI/custom_nodes/`.
-2. Confirm the layout is `ComfyUI/custom_nodes/magik_bundles/__init__.py` and `magik_bundles/js/`.
+2. Confirm the layout is `ComfyUI/custom_nodes/comfyui-magik-bundles/__init__.py` and `comfyui-magik-bundles/js/`.
 3. Restart ComfyUI and hard-refresh its browser page (`Ctrl+Shift+R` in Firefox).
 4. Right-click the canvas or a node and open **Magik Bundles**. A compact floating toolbar is displayed on startup.
 
-For an update, replace the existing `magik_bundles` folder rather than keeping two versions installed. Existing memberships remain compatible.
+For an update, replace the existing `comfyui-magik-bundles` folder rather than keeping two versions installed. Existing memberships remain compatible.
 
 There are no additional Python packages, generation nodes, or pip installation steps.
 
@@ -84,7 +84,7 @@ This release bundles nodes within the currently displayed graph. Inside a subgra
 
 The extension uses current ComfyUI extension hooks for context menus, commands, workflow loading, and node creation. Canvas drawing, selection/change notification, and membership brush interactions use the LiteGraph canvas API. Existing canvas callbacks are chained rather than replaced outright.
 
-**Validation:** JavaScript/Python syntax checks, automated model tests, and a mocked DOM harness covering UI actions and simulated host state restoration. Full browser validation was blocked by an unavailable browser binary and a failed browser download. It has not been exercised against a running ComfyUI installation or the user's Firefox session. A very old frontend may lack the context-menu/command hooks; newer alternative renderers may draw markers differently. Verify the installed frontend before relying on a large workflow.
+**Validation:** JavaScript/Python syntax checks, automated model tests, and a mocked DOM harness covering UI actions and simulated host state restoration. On 2026-12-20 the pack was additionally smoke-tested live against an isolated ComfyUI 0.49.1 installation in headless Chromium (23/23 checks: clean import, asset serving, extension registration with commands and context-menu entry, visible toolbar, bundle creation/persistence/indexing/status aggregation, legacy migration, workflow JSON round-trip, no console errors). The user's own Firefox session has still not been exercised. A very old frontend may lack the context-menu/command hooks; newer alternative renderers may draw markers differently. Verify the installed frontend before relying on a large workflow.
 
 ## Performance
 
@@ -136,7 +136,7 @@ The membership brush uses a custom brush cursor only when the canvas cursor is d
 Brush clicks accept normal node-hover cursors while preserving special interactions. The brush cursor uses the same ✎ glyph as its toolbar button. Collapsed membership markers and outlines use the rendered collapsed width (`_collapsed_width`) instead of the expanded node width.
 
 ## Upgrade to Magik Bundles
-Remove the previous extension folder before installing `magik_bundles` into `ComfyUI/custom_nodes`, then restart ComfyUI and hard-refresh the browser. Do not install both versions together. Earlier workflow membership and toolbar preferences migrate automatically; save each workflow after loading it to write the new data keys. Legacy identifiers are isolated in `js/legacy.js`; all current UI labels, functions, variables, CSS classes, commands, filenames and serialized fields use Bundle terminology.
+Remove the previous extension folder before installing `comfyui-magik-bundles` into `ComfyUI/custom_nodes`, then restart ComfyUI and hard-refresh the browser. Do not install both versions together. Earlier workflow membership and toolbar preferences migrate automatically; save each workflow after loading it to write the new data keys. Legacy identifiers are isolated in `js/legacy.js`; all current UI labels, functions, variables, CSS classes, commands, filenames and serialized fields use Bundle terminology.
 
 ## Vertical layout (v0.9.12)
 The header is two rows: Drag / Create / Manage / Hide, then Collapse / Layout / Clear Queue (fills the last two columns). Refresh and Choose bundle remain together below the header. Actions form two rows: Add / Remove, then Locate / Select. The next controls form two rows: Status / Highlighting, then Brush / Settings. All rows have 4px gaps.

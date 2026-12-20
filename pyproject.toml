@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-magik-bundles"
-version = "1.0.0"
+version = "0.9.12"
 description = 'Magik Bundles'
 authors = [{name = "IA-gyz"}]
 license = {text = "MIT"}
