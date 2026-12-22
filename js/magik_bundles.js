@@ -8,6 +8,7 @@ const ALL_BUNDLE={id:ALL_BUNDLES,name:'All Bundles',color:'#7186b5'};
 const BRUSH_CURSOR=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text x="2" y="27" font-size="30" font-family="system-ui,sans-serif" fill="#b794f4" stroke="#20232c" stroke-width=".5">✎</text></svg>')}") 3 27, auto`;
 const isBrushCursor=cursor=>cursor.includes('data:image/svg+xml')&&cursor.includes('%E2%9C%8E');
 const normalCursor=cursor=>['','auto','default','pointer','move','grab'].includes(cursor);
+function newBundleId(){const c=globalThis.crypto;if(c?.randomUUID)return c.randomUUID();const b=new Uint8Array(16);if(c?.getRandomValues)c.getRandomValues(b);else for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 
 const el = (tag, cls, text) => {const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 function button(text, title, fn) {const b=el('button','mg-button',text);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
@@ -91,7 +92,7 @@ class BundlesUI {
   selectBundle(id){this.closeManager();const nodes=this.bundleNodes(id,indexGraph(this.graph()));app.canvas?.deselectAllNodes?.();app.canvas?.selectNodes(nodes);}
   stepBundle(id,direction){const nodes=this.bundleNodes(id,indexGraph(this.graph()));if(!nodes.length)return;const previous=this.cursors.get(id);const cursor=previous===undefined?(direction>0?0:nodes.length-1):(previous+direction+nodes.length)%nodes.length;this.cursors.set(id,cursor);this.locate([nodes[cursor]]);}
   browseBundle(id){this.expanded.add(id);this.query='';this.search.value='';this.toggle(true);}
-  duplicate(g){const copy={...g,id:crypto.randomUUID(),name:`${g.name} copy`};this.mutate(idx=>{idx.bundles.set(copy.id,copy);for(const n of idx.members.get(g.id)||[])assign(n,copy,true);});}
+  duplicate(g){const copy={...g,id:newBundleId(),name:`${g.name} copy`};this.mutate(idx=>{idx.bundles.set(copy.id,copy);for(const n of idx.members.get(g.id)||[])assign(n,copy,true);});}
   setMembership(g,nodes,enabled){this.mutate(()=>nodes.filter(n=>n.graph===this.graph()).forEach(n=>assign(n,g,enabled)));}
   menu(nodes=[]){
     const idx=indexGraph(this.graph());
@@ -128,7 +129,7 @@ class BundlesUI {
   notify(text){this.notice.textContent=text;if(this.toolbar)this.toolbar.title=text;}
   refresh(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;const graph=this.graph();if(graph!==this.currentGraph){this.currentGraph=graph;this.dialog?.close();this.active=null;this.cursors.clear();this.expanded.clear();this.setBrush(false);}this.index=indexGraph(graph);if(this.active&&this.active!==ALL_BUNDLES&&!this.index.bundles.has(this.active)){this.active=null;this.setBrush(false);}this.renderToolbar();this.render();app.canvas?.setDirty(true,true);});}
   mutate(fn){const graph=this.graph();if(!graph)return;graph.beforeChange?.();try{const idx=indexGraph(graph);fn(idx);persistBundles(graph,idx.bundles);}finally{graph.afterChange?.();graph.change?.();this.refresh();}}
-  create(nodes=this.selected()) {this.editDialog('New bundle',null,(name,color)=>{const g={id:crypto.randomUUID(),name,color};this.mutate(idx=>{idx.bundles.set(g.id,g);for(const n of nodes)if(n.graph===this.graph())assign(n,g,true);});this.active=g.id;this.expanded.add(g.id);this.notify(`Created ${name} with ${nodes.length} node(s).`);});}
+  create(nodes=this.selected()) {this.editDialog('New bundle',null,(name,color)=>{const g={id:newBundleId(),name,color};this.mutate(idx=>{idx.bundles.set(g.id,g);for(const n of nodes)if(n.graph===this.graph())assign(n,g,true);});this.active=g.id;this.expanded.add(g.id);this.notify(`Created ${name} with ${nodes.length} node(s).`);});}
   editDialog(title,bundle,save) {
     this.dialog?.close();const d=el('dialog','mg-dialog');d.setAttribute('data-theme',this.preferences.theme);this.dialog=d;const form=el('form');form.method='dialog';form.append(el('h3',null,title));
     const name=el('input','mg-search');name.placeholder='Bundle name';name.required=true;name.maxLength=120;name.value=bundle?.name || '';name.setAttribute('aria-label','Bundle name');
